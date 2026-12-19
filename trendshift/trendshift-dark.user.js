@@ -195,27 +195,41 @@ document.documentElement.appendChild(style);
 
 // Hide sponsored content (Featured sections, rel="sponsored" links, etc.)
 function hideSponsoredContent() {
-  // Hide Featured sections with sponsors
-  document.querySelectorAll('section').forEach(section => {
-    if (section.textContent.includes('Featured') && section.textContent.includes('Bifrost')) {
-      section.style.display = 'none';
+  // Hide any element containing "Featured" label
+  document.querySelectorAll('*').forEach(el => {
+    if (el.textContent?.trim() === 'Featured' || el.textContent?.includes('Featured')) {
+      const container = el.closest('section, div[class*="card"], div[class*="band"], div[class*="banner"], aside');
+      if (container && container.offsetHeight > 0) {
+        container.style.display = 'none';
+      }
     }
   });
   
   // Hide any container with rel="sponsored" links
   document.querySelectorAll('a[rel*="sponsored"]').forEach(link => {
-    const container = link.closest('section, div[class*="card"], div[class*="band"]');
+    const container = link.closest('section, div, aside');
     if (container) {
       container.style.display = 'none';
+    }
+  });
+  
+  // Hide known sponsor names
+  const sponsors = ['Bifrost', 'Busbar'];
+  document.querySelectorAll('*').forEach(el => {
+    if (sponsors.some(name => el.textContent?.includes(name))) {
+      const container = el.closest('section, div[class*="card"], div[class*="band"]');
+      if (container && container.offsetHeight > 0 && container.offsetHeight < 300) {
+        container.style.display = 'none';
+      }
     }
   });
 }
 
 // Run after page loads and also watch for dynamic content
 if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', () => setTimeout(hideSponsoredContent, 1000));
+  document.addEventListener('DOMContentLoaded', () => setTimeout(hideSponsoredContent, 500));
 } else {
-  setTimeout(hideSponsoredContent, 1000);
+  setTimeout(hideSponsoredContent, 500);
 }
 
 // Watch for dynamically loaded content

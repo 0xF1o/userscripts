@@ -168,12 +168,7 @@ button[class*="bg-blue"] {
   color: hsl(var(--foreground)) !important;
 }
 
-/* Hide sponsored/featured sidebar and advertise links */
-aside[class*="hidden"][class*="lg:block"],
-aside[class*="flex"][class*="flex-col"] {
-  display: none !important;
-}
-
+/* Hide advertise links */
 a[href*="advertise"] {
   display: none !important;
 }
@@ -185,9 +180,9 @@ a.bg-foreground {
   color: hsl(var(--foreground)) !important;
 }
 
-/* Hide Featured section on repo pages */
-div.mt-6.hidden.lg:block,
-section.group\\/band {
+/* Hide Featured section on repo pages - only specific sponsor banners */
+section[data-sponsored],
+div[data-sponsored] {
   display: none !important;
 }`
 
@@ -198,7 +193,7 @@ document.documentElement.appendChild(style);
 // Hide sponsored content (Featured sections, rel="sponsored" links, etc.)
 function hideSponsoredContent() {
   // Hide specific sponsored sections by checking for exact text match
-  document.querySelectorAll('section, div[class*="band"]').forEach(el => {
+  document.querySelectorAll('section').forEach(el => {
     const text = el.textContent || '';
     // Only hide if it's a small banner-like element with sponsor content
     if (el.offsetHeight > 0 && el.offsetHeight < 200) {
@@ -210,20 +205,16 @@ function hideSponsoredContent() {
   
   // Hide any container with rel="sponsored" links
   document.querySelectorAll('a[rel*="sponsored"]').forEach(link => {
-    const container = link.closest('section, div[class*="band"]');
+    const container = link.closest('section');
     if (container && container.offsetHeight > 0 && container.offsetHeight < 300) {
       container.style.display = 'none';
     }
   });
 }
 
-// Run after page loads and also watch for dynamic content
+// Run after page loads
 if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', () => setTimeout(hideSponsoredContent, 500));
+  document.addEventListener('DOMContentLoaded', () => setTimeout(hideSponsoredContent, 1000));
 } else {
-  setTimeout(hideSponsoredContent, 500);
+  setTimeout(hideSponsoredContent, 1000);
 }
-
-// Watch for dynamically loaded content
-const observer = new MutationObserver(() => hideSponsoredContent());
-observer.observe(document.body, { childList: true, subtree: true });

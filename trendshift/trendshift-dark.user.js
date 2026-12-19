@@ -193,22 +193,31 @@ const style = document.createElement("style");
 style.textContent = css;
 document.documentElement.appendChild(style);
 
-// Hide Featured section on repo pages (CSS selector with slashes doesn't work)
-function hideFeaturedSection() {
+// Hide sponsored content (Featured sections, rel="sponsored" links, etc.)
+function hideSponsoredContent() {
+  // Hide Featured sections with sponsors
   document.querySelectorAll('section').forEach(section => {
     if (section.textContent.includes('Featured') && section.textContent.includes('Bifrost')) {
       section.style.display = 'none';
+    }
+  });
+  
+  // Hide any container with rel="sponsored" links
+  document.querySelectorAll('a[rel*="sponsored"]').forEach(link => {
+    const container = link.closest('section, div[class*="card"], div[class*="band"]');
+    if (container) {
+      container.style.display = 'none';
     }
   });
 }
 
 // Run after page loads and also watch for dynamic content
 if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', () => setTimeout(hideFeaturedSection, 1000));
+  document.addEventListener('DOMContentLoaded', () => setTimeout(hideSponsoredContent, 1000));
 } else {
-  setTimeout(hideFeaturedSection, 1000);
+  setTimeout(hideSponsoredContent, 1000);
 }
 
 // Watch for dynamically loaded content
-const observer = new MutationObserver(() => hideFeaturedSection());
+const observer = new MutationObserver(() => hideSponsoredContent());
 observer.observe(document.body, { childList: true, subtree: true });

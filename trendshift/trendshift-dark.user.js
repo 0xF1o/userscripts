@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Trendshift Dark Mode
 // @namespace    https://trendshift.io
-// @version      1.1
+// @version      1.2
 // @description  Dark theme for trendshift.io
 // @match        https://trendshift.io/*
 // @grant        none

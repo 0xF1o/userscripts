@@ -155,14 +155,60 @@ img[src=""] {
   display: none !important;
 }
 
-/* Fix "Visit GitHub" button and other white buttons */
-a[class*="button"],
-button[class*="bg-white"],
-button[class*="bg-background"] {
+/* Fix "Visit GitHub" button and other colored buttons */
+a[class*="bg-violet"],
+a[class*="bg-sky"],
+a[class*="bg-blue"],
+button[class*="bg-violet"],
+button[class*="bg-sky"],
+button[class*="bg-blue"] {
   background-color: hsl(var(--muted)) !important;
   color: hsl(var(--foreground)) !important;
-}`;
+}
+
+/* Hide sponsored/featured sidebar and advertise links */
+aside[class*="hidden"][class*="lg:block"],
+aside[class*="flex"][class*="flex-col"] {
+  display: none !important;
+}
+
+a[href*="advertise"] {
+  display: none !important;
+}
+
+/* Fix buttons using bg-foreground (becomes light in dark mode) */
+button.bg-foreground,
+a.bg-foreground {
+  background-color: hsl(var(--muted)) !important;
+  color: hsl(var(--foreground)) !important;
+}
+
+/* Hide Featured section on repo pages */
+div.mt-6.hidden.lg:block,
+section.group\\/band {
+  display: none !important;
+}`}
 
 const style = document.createElement("style");
 style.textContent = css;
 document.documentElement.appendChild(style);
+
+// Hide Featured section on repo pages (CSS selector with slashes doesn't work)
+function hideFeaturedSection() {
+  document.querySelectorAll('section').forEach(section => {
+    if (section.textContent.includes('Featured') && section.textContent.includes('Bifrost')) {
+      section.style.display = 'none';
+    }
+  });
+}
+
+// Run after page loads and also watch for dynamic content
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', () => setTimeout(hideFeaturedSection, 1000));
+} else {
+  setTimeout(hideFeaturedSection, 1000);
+}
+
+// Watch for dynamically loaded content
+const observer = new MutationObserver(() => hideFeaturedSection());
+observer.observe(document.body, { childList: true, subtree: true });

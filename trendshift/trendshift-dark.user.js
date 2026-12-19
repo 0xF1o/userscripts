@@ -153,6 +153,14 @@ section a div[class*="h-"][class*="w-"] {
 img:not([src]):not([srcset]),
 img[src=""] {
   display: none !important;
+}
+
+/* Fix "Visit GitHub" button and other white buttons */
+a[class*="button"],
+button[class*="bg-white"],
+button[class*="bg-background"] {
+  background-color: hsl(var(--muted)) !important;
+  color: hsl(var(--foreground)) !important;
 }`;
 
 const style = document.createElement("style");

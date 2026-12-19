@@ -187,7 +187,7 @@ a.bg-foreground {
 div.mt-6.hidden.lg:block,
 section.group\\/band {
   display: none !important;
-}`}
+}`
 
 const style = document.createElement("style");
 style.textContent = css;

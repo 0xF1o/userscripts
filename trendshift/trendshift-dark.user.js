@@ -197,32 +197,22 @@ document.documentElement.appendChild(style);
 
 // Hide sponsored content (Featured sections, rel="sponsored" links, etc.)
 function hideSponsoredContent() {
-  // Hide any element containing "Featured" label
-  document.querySelectorAll('*').forEach(el => {
-    if (el.textContent?.trim() === 'Featured' || el.textContent?.includes('Featured')) {
-      const container = el.closest('section, div[class*="card"], div[class*="band"], div[class*="banner"], aside');
-      if (container && container.offsetHeight > 0) {
-        container.style.display = 'none';
+  // Hide specific sponsored sections by checking for exact text match
+  document.querySelectorAll('section, div[class*="band"]').forEach(el => {
+    const text = el.textContent || '';
+    // Only hide if it's a small banner-like element with sponsor content
+    if (el.offsetHeight > 0 && el.offsetHeight < 200) {
+      if (text.includes('Featured') && (text.includes('Bifrost') || text.includes('Busbar'))) {
+        el.style.display = 'none';
       }
     }
   });
   
   // Hide any container with rel="sponsored" links
   document.querySelectorAll('a[rel*="sponsored"]').forEach(link => {
-    const container = link.closest('section, div, aside');
-    if (container) {
+    const container = link.closest('section, div[class*="band"]');
+    if (container && container.offsetHeight > 0 && container.offsetHeight < 300) {
       container.style.display = 'none';
-    }
-  });
-  
-  // Hide known sponsor names
-  const sponsors = ['Bifrost', 'Busbar'];
-  document.querySelectorAll('*').forEach(el => {
-    if (sponsors.some(name => el.textContent?.includes(name))) {
-      const container = el.closest('section, div[class*="card"], div[class*="band"]');
-      if (container && container.offsetHeight > 0 && container.offsetHeight < 300) {
-        container.style.display = 'none';
-      }
     }
   });
 }

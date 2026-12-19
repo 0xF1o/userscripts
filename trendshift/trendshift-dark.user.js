@@ -1,10 +1,12 @@
 // ==UserScript==
 // @name         Trendshift Dark Mode
 // @namespace    https://trendshift.io
-// @version      1.0
+// @version      1.1
 // @description  Dark theme for trendshift.io
 // @match        https://trendshift.io/*
 // @grant        none
+// @updateURL    https://github.com/0xF1o/userscripts/raw/refs/heads/main/trendshift/trendshift-dark.user.js
+// @downloadURL  https://github.com/0xF1o/userscripts/raw/refs/heads/main/trendshift/trendshift-dark.user.js
 // ==/UserScript==
 
 const css = `:root, html, body {

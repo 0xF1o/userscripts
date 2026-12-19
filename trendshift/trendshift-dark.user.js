@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Trendshift Dark Mode
 // @namespace    https://trendshift.io
-// @version      1.2
+// @version      1.3
 // @description  Dark theme for trendshift.io
 // @match        https://trendshift.io/*
 // @grant        none
@@ -180,41 +180,14 @@ a.bg-foreground {
   color: hsl(var(--foreground)) !important;
 }
 
-/* Hide Featured section on repo pages - only specific sponsor banners */
-section[data-sponsored],
-div[data-sponsored] {
+/* Sponsored ads: mobile sponsor strip, inline promoted rows, Featured sidebar card */
+main > div.sticky:has(a[rel~="sponsored"]),
+div:has(> a[rel~="sponsored"]),
+[data-slot="surface"]:has(a[rel~="sponsored"]),
+a[rel~="sponsored"] {
   display: none !important;
 }`
 
 const style = document.createElement("style");
 style.textContent = css;
 document.documentElement.appendChild(style);
-
-// Hide sponsored content (Featured sections, rel="sponsored" links, etc.)
-function hideSponsoredContent() {
-  // Hide specific sponsored sections by checking for exact text match
-  document.querySelectorAll('section').forEach(el => {
-    const text = el.textContent || '';
-    // Only hide if it's a small banner-like element with sponsor content
-    if (el.offsetHeight > 0 && el.offsetHeight < 200) {
-      if (text.includes('Featured') && (text.includes('Bifrost') || text.includes('Busbar'))) {
-        el.style.display = 'none';
-      }
-    }
-  });
-  
-  // Hide any container with rel="sponsored" links
-  document.querySelectorAll('a[rel*="sponsored"]').forEach(link => {
-    const container = link.closest('section');
-    if (container && container.offsetHeight > 0 && container.offsetHeight < 300) {
-      container.style.display = 'none';
-    }
-  });
-}
-
-// Run after page loads
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', () => setTimeout(hideSponsoredContent, 1000));
-} else {
-  setTimeout(hideSponsoredContent, 1000);
-}

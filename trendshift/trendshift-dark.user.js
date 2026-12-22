@@ -1,10 +1,11 @@
 // ==UserScript==
 // @name         Trendshift Dark Mode
 // @namespace    https://trendshift.io
-// @version      1.3
+// @version      1.4
 // @description  Dark theme for trendshift.io
 // @match        https://trendshift.io/*
 // @grant        none
+// @run-at       document-start
 // @updateURL    https://github.com/0xF1o/userscripts/raw/refs/heads/main/trendshift/trendshift-dark.user.js
 // @downloadURL  https://github.com/0xF1o/userscripts/raw/refs/heads/main/trendshift/trendshift-dark.user.js
 // ==/UserScript==
@@ -59,6 +60,7 @@ body {
 /* Fix logo and icon containers */
 header a[href="/"] > div,
 header img,
+a[href="/"] img,
 [class*="logo"] {
   background-color: transparent !important;
 }
@@ -108,8 +110,7 @@ body[class*="variable"] {
 }
 
 /* Nuclear option: catch any remaining white/light elements */
-[style*="background"],
-[style*="bg-"] {
+[style*="background"] {
   background-color: hsl(var(--muted)) !important;
 }
 
@@ -139,11 +140,6 @@ img {
 /* Sponsor images - invert to make white dark */
 img[src*="sponsor"] {
   filter: invert(1) hue-rotate(180deg) !important;
-}
-
-/* Any bg-background containers */
-.bg-background {
-  background-color: hsl(var(--muted)) !important;
 }
 
 /* Repository icon squares - force dark */
@@ -191,3 +187,8 @@ a[rel~="sponsored"] {
 const style = document.createElement("style");
 style.textContent = css;
 document.documentElement.appendChild(style);
+
+// Header AND footer logos are <img>s (Next.js image optimizer) whose SVG fills are tuned for the light theme: dark glyphs (#141414-#1a1a1a) vanish on dark, leaving only the #fcfcfc marks. Poll for the hydrated imgs, repaint dark fills light, swap to data-URIs. Accent #6670cc stays; #fcfcfc letter counters (e/d holes) become transparent so the page bg shows through.
+let logoTries = 0;
+const repaintLogo = (img) => { img.dataset.tobyRepainted = "1"; fetch(img.src).then((r) => r.text()).then((t) => { img.srcset = ""; img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(t.replace(/fill="#1[0-9a-f]{5}"/gi, 'fill="#e2e2e8"').replace(/fill="#fcfcfc"/gi, 'fill="none"')); }).catch(() => { delete img.dataset.tobyRepainted; }); };
+const logoPoll = setInterval(() => { if (++logoTries > 30) return clearInterval(logoPoll); const imgs = [...document.querySelectorAll('a[href="/"] img, img[src*="trendshift"]')].filter((img) => img.src && !img.dataset.tobyRepainted); imgs.forEach(repaintLogo); if (!imgs.length && document.querySelector('img[data-toby-repainted]')) clearInterval(logoPoll); }, 300);

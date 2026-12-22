@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Trendshift Dark Mode
 // @namespace    https://trendshift.io
-// @version      1.4
+// @version      1.5
 // @description  Dark theme for trendshift.io
 // @match        https://trendshift.io/*
 // @grant        none
@@ -137,11 +137,6 @@ img {
   border-radius: 4px;
 }
 
-/* Sponsor images - invert to make white dark */
-img[src*="sponsor"] {
-  filter: invert(1) hue-rotate(180deg) !important;
-}
-
 /* Repository icon squares - force dark */
 section a div[class*="h-"][class*="w-"] {
   background-color: hsl(var(--muted)) !important;
@@ -176,11 +171,20 @@ a.bg-foreground {
   color: hsl(var(--foreground)) !important;
 }
 
-/* Sponsored ads: mobile sponsor strip, inline promoted rows, Featured sidebar card */
+/* Sponsored ads: mobile sponsor strip, inline promoted rows, Featured sidebar card.
+   The utm pattern also catches sponsor cards whose anchors lack rel=sponsored. */
 main > div.sticky:has(a[rel~="sponsored"]),
+main > div.sticky:has(a[href*="utm_source=trendshift"]),
 div:has(> a[rel~="sponsored"]),
+div:has(> a[href*="utm_source=trendshift"]),
 [data-slot="surface"]:has(a[rel~="sponsored"]),
-a[rel~="sponsored"] {
+[data-slot="surface"]:has(a[href*="utm_source=trendshift"]),
+section:has(a[rel~="sponsored"]),
+section:has(a[href*="utm_source=trendshift"]),
+aside:has(a[rel~="sponsored"]),
+aside:has(a[href*="utm_source=trendshift"]),
+a[rel~="sponsored"],
+a[href*="utm_source=trendshift"] {
   display: none !important;
 }`
 
